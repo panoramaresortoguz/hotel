@@ -456,9 +456,21 @@
     .resv-row{grid-template-columns:1fr}
     .hero{height:70vh}
   }
+
+  /* ===== ЗИМНИЙ СЛОЙ (снег) ===== */
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+  .snow i{position:absolute;top:-16px;display:block;border-radius:50%;background:#fff;
+    box-shadow:0 0 4px rgba(255,255,255,.7);will-change:transform;
+    animation:snowfall linear infinite}
+  @keyframes snowfall{
+    0%{transform:translate3d(0,-2vh,0)}
+    100%{transform:translate3d(var(--sx,12px),104vh,0)}
+  }
+  @media(prefers-reduced-motion:reduce){ .snow{display:none} }
 </style>
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 
 <!-- ХЕДЕР -->
 <header>
@@ -1591,6 +1603,31 @@ function renderAmenities(){
   try{ const s=localStorage.getItem('lang'); if(s&&I18N[s]) l=s; }catch(e){}
   applyLang(l);
   render();
+})();
+</script>
+<script>
+(function winterSnow(){
+  var snow=document.getElementById('snow'); if(!snow) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var n = window.innerWidth < 640 ? 16 : 30;   // мало флейков -> не тормозит
+  var frag=document.createDocumentFragment();
+  for(var k=0;k<n;k++){
+    var f=document.createElement('i');
+    var size=(Math.random()*4+2).toFixed(1);
+    var dur=(Math.random()*8+7).toFixed(1);
+    var delay=(-Math.random()*15).toFixed(1);
+    var sway=((Math.random()*44)-22).toFixed(0)+'px';
+    var op=(Math.random()*0.5+0.35).toFixed(2);
+    f.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(Math.random()*100).toFixed(2)+'vw;opacity:'+op+';animation-duration:'+dur+'s;animation-delay:'+delay+'s;--sx:'+sway;
+    frag.appendChild(f);
+  }
+  snow.appendChild(frag);
+  // пауза, когда вкладка неактивна
+  document.addEventListener('visibilitychange', function(){
+    var p = document.hidden ? 'paused' : 'running';
+    var fl = snow.getElementsByTagName('i');
+    for(var i=0;i<fl.length;i++) fl[i].style.animationPlayState = p;
+  });
 })();
 </script>
 </body>
